@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Interaktywna nauka algorytmów sortowania i wyszukiwania po polsku."/>
+  <title>ALGORYTMY – Sortowanie i Wyszukiwanie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <div class="orbs" aria-hidden="true">
+    <div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+  </div>
+
+  <header>
+    <div class="header-inner">
+      <div class="logo"><span class="logo-icon">⌕</span><span class="logo-text">ALGORYTMY</span></div>
+      <p class="logo-sub">Interaktywna wizualizacja algorytmów sortowania i wyszukiwania</p>
+    </div>
+  </header>
+
+  <main>
+    <!-- Kategorie -->
+    <section class="cat-tabs">
+      <button class="cat-btn" id="cat-sort"   onclick="selectCategory('sort')">📊 Sortowanie</button>
+      <button class="cat-btn active" id="cat-search" onclick="selectCategory('search')">🔍 Wyszukiwanie</button>
+      <button class="cat-btn" id="cat-charts" onclick="selectCategory('charts')">📈 Wykresy</button>
+    </section>
+
+    <!-- Algorytmy (dynamiczne) -->
+    <div class="algo-tabs" id="algo-tabs"></div>
+
+    <!-- Ustawienia (ukryte w trybie Wykresy) -->
+    <section class="glass controls-bar" id="controls-bar">
+      <div class="ctrl-group">
+        <label for="inp-size">Rozmiar: <strong id="lbl-size">15</strong></label>
+        <input type="range" id="inp-size" min="6" max="28" value="15" oninput="onSizeChange(this.value)"/>
+      </div>
+      <div class="ctrl-group">
+        <label for="inp-speed">Prędkość</label>
+        <input type="range" id="inp-speed" min="1" max="5" value="3"/>
+      </div>
+      <div class="ctrl-group" id="target-ctrl">
+        <label for="inp-target">Szukana wartość</label>
+        <div class="target-row">
+          <input type="number" id="inp-target" min="1" max="200" value="42"/>
+          <button class="icon-btn" onclick="pickRandomTarget()" title="Losuj">↺</button>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="generateArray()">🎲 Losuj tablicę</button>
+    </section>
+
+    <!-- Wizualizacja (ukryta w trybie Wykresy) -->
+    <section class="glass viz-section" id="viz-section">
+      <div class="viz-header">
+        <h1 id="algo-title">—</h1>
+        <span class="step-badge">Krok <span id="cur-step">—</span> / <span id="tot-steps">—</span></span>
+      </div>
+      <div class="ptr-labels" id="ptr-labels"></div>
+      <div class="array-wrap" id="array-wrap"></div>
+      <div class="idx-labels" id="idx-labels"></div>
+      <div class="msg-box" id="msg-box">Wybierz algorytm i naciśnij ▶ aby rozpocząć.</div>
+      <div class="playback">
+        <button class="pb-btn" onclick="resetViz()" title="Reset">⟳</button>
+        <button class="pb-btn" onclick="stepBack()" title="Wstecz">◀</button>
+        <button class="pb-btn play" id="btn-play" onclick="togglePlay()">▶</button>
+        <button class="pb-btn" onclick="stepForward()" title="Naprzód">▶|</button>
+      </div>
+      <div class="legend" id="legend"></div>
+    </section>
+
+    <!-- Informacje (ukryte w trybie Wykresy) -->
+    <div class="info-grid" id="info-grid">
+      <div class="glass info-card">
+        <h2>📖 Opis</h2>
+        <p id="algo-desc"></p>
+      </div>
+      <div class="glass info-card">
+        <h2>⏱ Złożoność</h2>
+        <table class="compl-table">
+          <tr><td>Najlepszy</td>  <td><span class="badge green"  id="c-best"> </span></td></tr>
+          <tr><td>Średni</td>     <td><span class="badge cyan"   id="c-avg">  </span></td></tr>
+          <tr><td>Najgorszy</td>  <td><span class="badge red"    id="c-worst"></span></td></tr>
+          <tr><td>Pamięć</td>     <td><span class="badge purple" id="c-space"></span></td></tr>
+          <tr id="row-extra"><td id="extra-label"></td><td><span class="badge yellow" id="c-extra"></span></td></tr>
+        </table>
+      </div>
+      <div class="glass info-card full">
+        <h2>📋 Pseudokod</h2>
+        <pre class="pseudocode" id="pseudocode"></pre>
+      </div>
+      <div class="glass info-card full">
+        <h2>💡 Kiedy stosować?</h2>
+        <p id="algo-when"></p>
+      </div>
+    </div>
+
+    <!-- ===== WYKRESY ===== -->
+    <div id="charts-view" style="display:none;flex-direction:column;gap:1.4rem;">
+
+      <div class="glass info-card full" style="padding:1.6rem;">
+        <h2 style="margin-bottom:.5rem;">🏁 Wyścig algorytmów</h2>
+        <p style="color:var(--text2);font-size:.86rem;margin-bottom:1.2rem;">
+          Każdy algorytm ma własną krzywą — złożoność średniego przypadku. Przesuń suwak lub
+          naciśnij <strong>Odtwórz</strong> aby zobaczyć animowany wyścig i który jest najszybszy.
+        </p>
+
+        <div class="chart-ctrl-row">
+          <div class="ctrl-group">
+            <label for="n-slider">Rozmiar danych n = <strong id="n-val">50</strong></label>
+            <input type="range" id="n-slider" min="2" max="300" value="50" oninput="onNSlider(this.value)" style="width:200px"/>
+          </div>
+          <button class="btn-primary" onclick="replayChart()" style="padding:.5rem 1.1rem;">↺ Odtwórz wyścig</button>
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="chart-complexity" width="900" height="400"></canvas>
+        </div>
+        <div class="chart-legend" id="chart-legend"></div>
+      </div>
+
+      <!-- Ranking -->
+      <div class="glass info-card full" style="padding:1.6rem;">
+        <h2>🏆 Ranking dla n = <span id="ranking-n">50</span></h2>
+        <p style="color:var(--text2);font-size:.84rem;margin:.4rem 0 1rem;">Posortowane od najszybszego do najwolniejszego (mniej operacji = lepiej).</p>
+        <div id="ranking-list"></div>
+      </div>
+
+      <!-- Compare table -->
+      <div class="glass info-card full" style="padding:1.6rem;">
+        <h2 style="margin-bottom:1rem;">📊 Tabela porównawcza</h2>
+        <div style="overflow-x:auto;"><table class="compare-table" id="compare-table"></table></div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <footer><p>ALGORYTMY &copy; 2026 — Wizualizacja algorytmów — język polski</p></footer>
+  <script src="algos.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
